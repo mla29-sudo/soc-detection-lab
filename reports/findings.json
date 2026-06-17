@@ -1,0 +1,185 @@
+[
+  {
+    "title": "Successful brute-force authentication",
+    "severity": "Critical",
+    "mitre": "T1110 Brute Force -> T1078 Valid Accounts",
+    "host": "WS01",
+    "timestamp": "2026-06-15T02:31:00",
+    "summary": "42 failed logons for 'administrator' from 203.0.113.66, followed by a SUCCESSFUL logon from the same IP. The account was compromised.",
+    "evidence_count": 5,
+    "evidence": [
+      {
+        "timestamp": "2026-06-15T02:14:00",
+        "channel": "Security",
+        "event_id": 4625,
+        "target_user": "administrator",
+        "logon_type": 10,
+        "src_ip": "203.0.113.66",
+        "host": "WS01",
+        "status": "failed"
+      },
+      {
+        "timestamp": "2026-06-15T02:14:12",
+        "channel": "Security",
+        "event_id": 4625,
+        "target_user": "administrator",
+        "logon_type": 10,
+        "src_ip": "203.0.113.66",
+        "host": "WS01",
+        "status": "failed"
+      },
+      {
+        "timestamp": "2026-06-15T02:14:24",
+        "channel": "Security",
+        "event_id": 4625,
+        "target_user": "administrator",
+        "logon_type": 10,
+        "src_ip": "203.0.113.66",
+        "host": "WS01",
+        "status": "failed"
+      },
+      {
+        "...": "39 more failures"
+      },
+      {
+        "timestamp": "2026-06-15T02:31:00",
+        "channel": "Security",
+        "event_id": 4624,
+        "target_user": "administrator",
+        "logon_type": 10,
+        "src_ip": "203.0.113.66",
+        "host": "WS01",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "title": "Credential dumping: LSASS memory access",
+    "severity": "Critical",
+    "mitre": "T1003.001 OS Credential Dumping: LSASS Memory",
+    "host": "WS01",
+    "timestamp": "2026-06-15T02:38:00",
+    "summary": "C:\\Users\\administrator\\AppData\\Local\\Temp\\m.exe opened lsass.exe with access 0x1410 - likely credential theft.",
+    "evidence_count": 1,
+    "evidence": [
+      {
+        "timestamp": "2026-06-15T02:38:00",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "event_id": 10,
+        "host": "WS01",
+        "user": "administrator",
+        "source_image": "C:\\Users\\administrator\\AppData\\Local\\Temp\\m.exe",
+        "target_image": "C:\\Windows\\System32\\lsass.exe",
+        "granted_access": "0x1410"
+      }
+    ]
+  },
+  {
+    "title": "Command-and-control beaconing",
+    "severity": "Critical",
+    "mitre": "T1071.001 Application Layer Protocol: Web Protocols",
+    "host": "WS01",
+    "timestamp": "2026-06-15T03:00:59",
+    "summary": "25 outbound connections to 203.0.113.66:443 at a regular ~60s interval (jitter 1.7s). Strong indicator of an automated C2 implant.",
+    "evidence_count": 4,
+    "evidence": [
+      {
+        "timestamp": "2026-06-15T03:00:59",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "event_id": 3,
+        "host": "WS01",
+        "user": "administrator",
+        "image": "C:\\Users\\administrator\\AppData\\Local\\Temp\\beacon.exe",
+        "dest_ip": "203.0.113.66",
+        "dest_port": 443,
+        "protocol": "tcp"
+      },
+      {
+        "timestamp": "2026-06-15T03:02:01",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "event_id": 3,
+        "host": "WS01",
+        "user": "administrator",
+        "image": "C:\\Users\\administrator\\AppData\\Local\\Temp\\beacon.exe",
+        "dest_ip": "203.0.113.66",
+        "dest_port": 443,
+        "protocol": "tcp"
+      },
+      {
+        "timestamp": "2026-06-15T03:03:00",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "event_id": 3,
+        "host": "WS01",
+        "user": "administrator",
+        "image": "C:\\Users\\administrator\\AppData\\Local\\Temp\\beacon.exe",
+        "dest_ip": "203.0.113.66",
+        "dest_port": 443,
+        "protocol": "tcp"
+      },
+      {
+        "...": "22 more beacons"
+      }
+    ]
+  },
+  {
+    "title": "Suspicious encoded PowerShell execution",
+    "severity": "High",
+    "mitre": "T1059.001 Command and Scripting Interpreter: PowerShell",
+    "host": "WS01",
+    "timestamp": "2026-06-15T02:35:00",
+    "summary": "PowerShell ran a hidden, base64-encoded command (classic download/execute cradle).",
+    "evidence_count": 1,
+    "evidence": [
+      {
+        "timestamp": "2026-06-15T02:35:00",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "event_id": 1,
+        "host": "WS01",
+        "user": "administrator",
+        "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "command_line": "powershell.exe -nop -w hidden -enc SQBFAFgAKABOAGUAdwAtAE8AYgBqAGUAYwB0ACAATgBlAHQALgBXAGUAYgBD",
+        "parent_image": "C:\\Windows\\System32\\cmd.exe"
+      }
+    ]
+  },
+  {
+    "title": "Lateral movement via PsExec",
+    "severity": "High",
+    "mitre": "T1021.002 Remote Services: SMB/Windows Admin Shares",
+    "host": "FILESRV01",
+    "timestamp": "2026-06-15T02:45:08",
+    "summary": "PsExec service 'PSEXESVC' installed on FILESRV01 from internal host 10.0.0.21.",
+    "evidence_count": 1,
+    "evidence": [
+      {
+        "timestamp": "2026-06-15T02:45:08",
+        "channel": "Security",
+        "event_id": 7045,
+        "host": "FILESRV01",
+        "service_name": "PSEXESVC",
+        "service_file": "C:\\Windows\\PSEXESVC.exe",
+        "src_ip": "10.0.0.21"
+      }
+    ]
+  },
+  {
+    "title": "Persistence via scheduled task",
+    "severity": "High",
+    "mitre": "T1053.005 Scheduled Task/Job: Scheduled Task",
+    "host": "WS01",
+    "timestamp": "2026-06-15T02:52:00",
+    "summary": "Scheduled task '\\Microsoft\\Windows\\Updater' runs C:\\Users\\administrator\\AppData\\Local\\Temp\\beacon.exe - persistence mechanism.",
+    "evidence_count": 1,
+    "evidence": [
+      {
+        "timestamp": "2026-06-15T02:52:00",
+        "channel": "Security",
+        "event_id": 4698,
+        "host": "WS01",
+        "target_user": "administrator",
+        "task_name": "\\Microsoft\\Windows\\Updater",
+        "task_command": "C:\\Users\\administrator\\AppData\\Local\\Temp\\beacon.exe"
+      }
+    ]
+  }
+]

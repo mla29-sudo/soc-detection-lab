@@ -1,0 +1,41 @@
+title: Possible C2 Beaconing (Regular Outbound Connections)
+id: 6f1a3b2c-0006-4a10-9b21-aestelle-soc-lab
+status: experimental
+description: >
+    Detects many outbound network connections from a single process to one
+    external destination at a near-constant interval. The regular timing is a
+    strong indicator of automated command-and-control (C2) beaconing.
+
+    NOTE: Sigma matches on individual events; the timing/regularity analysis
+    that confirms a beacon is implemented in analysis/detect.py. This rule is
+    the field-level trigger that such an analytic would run on top of.
+author: SOC Detection Lab
+date: 2026/06/15
+references:
+    - https://attack.mitre.org/techniques/T1071/001/
+logsource:
+    product: windows
+    service: sysmon
+detection:
+    selection:
+        EventID: 3
+        Initiated: true
+        DestinationPort:
+            - 443
+            - 80
+    filter_internal:
+        DestinationIp|startswith:
+            - '10.'
+            - '192.168.'
+            - '172.16.'
+    condition: selection and not filter_internal
+fields:
+    - Image
+    - DestinationIp
+    - DestinationPort
+falsepositives:
+    - Software update checks and telemetry that poll on a fixed schedule
+level: medium
+tags:
+    - attack.command_and_control
+    - attack.t1071.001

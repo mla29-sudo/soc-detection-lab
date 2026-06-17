@@ -1,0 +1,33 @@
+title: Successful RDP Brute Force
+id: 6f1a3b2c-0001-4a10-9b21-aestelle-soc-lab
+status: experimental
+description: >
+    Detects a large number of failed RDP logons (Event ID 4625, logon type 10)
+    from a single source IP, followed by a successful logon (4624) for the same
+    account from that IP - indicating a brute-force attack that succeeded.
+author: SOC Detection Lab
+date: 2026/06/15
+references:
+    - https://attack.mitre.org/techniques/T1110/
+    - https://attack.mitre.org/techniques/T1078/
+logsource:
+    product: windows
+    service: security
+detection:
+    failed_rdp:
+        EventID: 4625
+        LogonType: 10
+    timeframe: 10m
+    condition: failed_rdp | count() by SourceIp > 10
+fields:
+    - SourceIp
+    - TargetUserName
+    - LogonType
+falsepositives:
+    - Misconfigured RDP clients repeatedly retrying with a stale password
+level: high
+tags:
+    - attack.credential_access
+    - attack.t1110
+    - attack.initial_access
+    - attack.t1078

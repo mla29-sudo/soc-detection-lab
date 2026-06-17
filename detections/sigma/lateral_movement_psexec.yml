@@ -1,0 +1,29 @@
+title: Lateral Movement via PsExec Service Install
+id: 6f1a3b2c-0004-4a10-9b21-aestelle-soc-lab
+status: experimental
+description: >
+    Detects installation of the PSEXESVC service (Event ID 7045), which PsExec
+    creates on a remote host. When the source is an internal host, this often
+    indicates an attacker moving laterally with stolen credentials.
+author: SOC Detection Lab
+date: 2026/06/15
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        EventID: 7045
+        ServiceName|contains: 'PSEXESVC'
+    condition: selection
+fields:
+    - ServiceName
+    - ServiceFileName
+    - SourceIp
+falsepositives:
+    - Administrators legitimately using PsExec for remote management
+level: high
+tags:
+    - attack.lateral_movement
+    - attack.t1021.002

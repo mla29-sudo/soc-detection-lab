@@ -1,0 +1,29 @@
+title: Persistence via Scheduled Task in Temp/AppData
+id: 6f1a3b2c-0005-4a10-9b21-aestelle-soc-lab
+status: experimental
+description: >
+    Detects creation of a scheduled task (Event ID 4698) whose action launches
+    a binary from a Temp or AppData directory - a common persistence technique.
+author: SOC Detection Lab
+date: 2026/06/15
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4698
+        TaskContent|contains:
+            - '\Temp\'
+            - '\AppData\'
+    condition: selection
+fields:
+    - TaskName
+    - TaskContent
+falsepositives:
+    - Some installers create tasks pointing at per-user AppData locations
+level: high
+tags:
+    - attack.persistence
+    - attack.t1053.005
