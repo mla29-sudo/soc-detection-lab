@@ -424,7 +424,31 @@ td.num { text-align: right; white-space: nowrap; }
   .stage { position: static; order: -1; }
   .field-row { flex-wrap: wrap; }
   .field-row > label { min-width: 100%; }
+
+  /* iOS zooms the whole page when a focused field is under 16px. */
+  textarea, input[type="text"], input[type="number"], input[type="search"],
+  select, .controls select {
+    font-size: 16px;
+  }
+
+  /* Thumb-sized targets. */
+  .ghost.small, .file-btn { padding: 10px 15px; font-size: 14px; }
+  .check input { width: 20px; height: 20px; }
+  .tab { padding: 11px 10px; }
+  .controls { gap: 14px; }
+  .controls .primary.big { flex: 1 1 100%; }
 }
+
+/* Home-screen launch: keep content clear of the notch and home indicator. */
+@supports (padding: env(safe-area-inset-top)) {
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+}
+
+/* No 300ms tap delay / accidental double-tap zoom on controls. */
+button, select, input, textarea, label, .tab { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
   .primary:hover:not(:disabled) { transform: none; }

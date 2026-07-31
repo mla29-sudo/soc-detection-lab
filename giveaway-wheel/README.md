@@ -155,19 +155,46 @@ npm test          # or: node --test "tests/*.test.js"
 
 ---
 
-## Hosting it
+## Opening it on your phone
+
+The app is designed for phone use — you'll be pasting comments and spinning on the
+same device you run the giveaway from. Put it on GitHub Pages once and it's a URL
+you can bookmark.
+
+**Enable Pages** (repo → *Settings* → *Pages*):
+
+1. **Source:** Deploy from a branch
+2. **Branch:** the branch holding this folder · **Folder:** `/ (root)`
+3. Save, wait about a minute
+
+Your URL is then:
+
+```
+https://<user>.github.io/<repo>/giveaway-wheel/
+```
+
+Pages is free for public repos. You don't have to merge to `main` first — Pages can
+serve any branch you pick.
+
+**Add it to your home screen** so it opens full-screen with its own icon, no browser
+chrome: *Share → Add to Home Screen* on iOS Safari, or *⋮ → Add to Home screen* on
+Android Chrome. The web manifest and icons are already wired up.
+
+Phone details that are handled: no horizontal scrolling, thumb-sized controls, inputs
+at 16px so iOS doesn't zoom when you focus a field, and safe-area padding so nothing
+hides under the notch or home indicator.
+
+### Other ways to host
 
 It's static — any host works, no build:
 
 ```bash
-# local
-python3 -m http.server 8000     # then open http://localhost:8000/giveaway-wheel/
-
-# GitHub Pages: enable Pages on the repo, then
-# https://<user>.github.io/<repo>/giveaway-wheel/
+# local, or over your wifi from a laptop to your phone
+python3 -m http.server 8000     # http://<laptop-ip>:8000/giveaway-wheel/
 ```
 
-Opening `index.html` directly from disk works too.
+Netlify or Vercel work by dropping the folder in. Opening `index.html` straight from
+disk works too on a desktop.
 
 ---
 
