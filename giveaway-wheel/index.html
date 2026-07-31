@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giveaway Wheel — Instagram &amp; Facebook comment picker</title>
+<meta name="description" content="Import Instagram and Facebook comments, apply entry rules (tag 2 friends, liked the video), and spin a provably-fair wheel to pick winners.">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-mark">🎡</span>
+    <div>
+      <h1>Giveaway Wheel</h1>
+      <p class="tagline">Import comments · apply your rules · spin a verifiable winner</p>
+    </div>
+  </div>
+  <button id="btn-help" class="ghost" type="button">How it works</button>
+</header>
+
+<div id="help" class="help-banner" hidden>
+  <p>
+    <strong>Three steps.</strong> Paste the comments from your Instagram or Facebook post,
+    switch on the rules you announced (tag 2 people, like the video, follow the account),
+    then spin. Everyone who fails a rule is listed with the reason, so you can show your
+    audience exactly why.
+  </p>
+  <p class="muted">
+    Instagram and Facebook do not let a website read comments from someone else's post,
+    so comments are imported by paste, file, or Graph API export. See the README for details.
+  </p>
+  <button class="ghost small" type="button" data-close-help>Got it</button>
+</div>
+
+<main class="layout">
+
+  <!-- ============================================ setup column -->
+  <section class="column setup">
+
+    <!-- Step 1 -->
+    <article class="card">
+      <h2><span class="step">1</span> Import comments</h2>
+
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" data-platform="instagram" role="tab" type="button">Instagram</button>
+        <button class="tab" data-platform="facebook" role="tab" type="button">Facebook</button>
+      </div>
+
+      <div class="tab-panel" data-panel="instagram">
+        <textarea id="input-instagram" spellcheck="false"
+          placeholder="Paste Instagram comments here.&#10;&#10;maria.k: @ana @luis this looks amazing 🔥&#10;@jon_doe — @sam @kate done!&#10;&#10;A raw copy/paste of the comment thread works too."></textarea>
+      </div>
+
+      <div class="tab-panel" data-panel="facebook" hidden>
+        <textarea id="input-facebook" spellcheck="false"
+          placeholder="Paste Facebook comments here.&#10;&#10;Anna Berg: @Tom @Lena entering!&#10;&#10;CSV with username,comment columns also works."></textarea>
+      </div>
+
+      <div class="row wrap gap">
+        <label class="file-btn">
+          Upload file
+          <input type="file" id="file-input" accept=".txt,.csv,.json,.tsv" hidden>
+        </label>
+        <button class="ghost small" type="button" id="btn-sample">Load sample data</button>
+        <button class="ghost small" type="button" id="btn-clear-input">Clear</button>
+      </div>
+
+      <p class="hint">
+        Accepts <code>user: comment</code> lines, CSV with <code>username</code> +
+        <code>comment</code> columns, a Graph API JSON export, or a raw browser copy/paste.
+      </p>
+      <div id="import-status" class="status" hidden></div>
+    </article>
+
+    <!-- Step 2 -->
+    <article class="card">
+      <h2><span class="step">2</span> Entry rules</h2>
+
+      <div class="field-row">
+        <label for="min-tags">People that must be tagged</label>
+        <input type="number" id="min-tags" min="0" max="10" value="2">
+      </div>
+
+      <label class="check"><input type="checkbox" id="unique-tags" checked>
+        <span>Tags must be different people <em>(blocks “@bob @bob”)</em></span></label>
+      <label class="check"><input type="checkbox" id="no-self-tag" checked>
+        <span>Tagging yourself doesn’t count</span></label>
+
+      <div class="field-row">
+        <label for="required-keywords">Comment must contain</label>
+        <input type="text" id="required-keywords" placeholder="e.g. done, #giveaway (optional)">
+      </div>
+      <label class="check"><input type="checkbox" id="require-all-keywords">
+        <span>Require <em>all</em> of them, not just one</span></label>
+
+      <details>
+        <summary>Likes &amp; follows</summary>
+        <p class="hint">
+          A comment can’t prove someone liked the video. Paste the handles from your post’s
+          likes list (or followers export) and the wheel will check against it.
+        </p>
+
+        <label class="check"><input type="checkbox" id="require-like">
+          <span>Must be on the likes list</span></label>
+        <textarea id="likers" class="mini" spellcheck="false"
+          placeholder="One handle per line — @maria.k, @jon_doe …"></textarea>
+
+        <label class="check"><input type="checkbox" id="require-follow">
+          <span>Must be on the followers list</span></label>
+        <textarea id="followers" class="mini" spellcheck="false"
+          placeholder="One handle per line"></textarea>
+      </details>
+
+      <details>
+        <summary>Extra entries &amp; limits</summary>
+
+        <div class="field-row">
+          <label for="entry-mode">Entries per person</label>
+          <select id="entry-mode">
+            <option value="per-user">One entry each</option>
+            <option value="capped" selected>One per comment, up to a cap</option>
+            <option value="per-comment">One per qualifying comment (no cap)</option>
+          </select>
+        </div>
+
+        <div class="field-row" id="cap-row">
+          <label for="max-entries">Entry cap per person</label>
+          <input type="number" id="max-entries" min="1" max="50" value="3">
+        </div>
+
+        <label class="check"><input type="checkbox" id="distinct-tag-sets" checked>
+          <span>Extra entries must tag <em>different</em> friends</span></label>
+        <label class="check"><input type="checkbox" id="ignore-duplicates" checked>
+          <span>Ignore identical repeated comments</span></label>
+
+        <div class="field-row">
+          <label for="banned-keywords">Banned words</label>
+          <input type="text" id="banned-keywords" placeholder="comma separated (optional)">
+        </div>
+
+        <div class="field-row">
+          <label for="blocklist">Exclude these accounts</label>
+          <input type="text" id="blocklist" placeholder="@yourbrand, @pastwinner">
+        </div>
+      </details>
+
+      <details>
+        <summary>Both platforms</summary>
+        <label class="check"><input type="checkbox" id="merge-platforms" checked>
+          <span>Same handle on Instagram + Facebook is one person</span></label>
+        <label class="check"><input type="checkbox" id="require-both">
+          <span>Must have entered on <em>both</em> platforms</span></label>
+        <div class="field-row">
+          <label for="bonus-both">Bonus entries for entering on both</label>
+          <input type="number" id="bonus-both" min="0" max="10" value="0">
+        </div>
+      </details>
+    </article>
+
+    <!-- Step 3 -->
+    <article class="card">
+      <h2><span class="step">3</span> Fair-draw seed</h2>
+      <p class="hint">
+        Post the commitment hash before you close entries, then reveal the seed with the
+        result. Anyone can re-run the same seed and entrant list and get the same winner.
+      </p>
+      <div class="field-row">
+        <label for="seed">Seed</label>
+        <div class="row gap grow">
+          <input type="text" id="seed" spellcheck="false">
+          <button class="ghost small" type="button" id="btn-new-seed">New</button>
+        </div>
+      </div>
+      <div class="commit">
+        <span class="commit-label">Commitment</span>
+        <code id="commitment">—</code>
+        <button class="ghost small" type="button" id="btn-copy-commit">Copy</button>
+      </div>
+    </article>
+
+    <button class="primary big" type="button" id="btn-build">Build the wheel</button>
+
+    <!-- Results -->
+    <article class="card" id="results-card" hidden>
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" data-result="entrants" role="tab" type="button">
+          Entrants <span class="pill" id="count-entrants">0</span>
+        </button>
+        <button class="tab" data-result="rejected" role="tab" type="button">
+          Not eligible <span class="pill" id="count-rejected">0</span>
+        </button>
+      </div>
+      <input type="search" id="result-search" placeholder="Search a handle…">
+      <div class="table-wrap">
+        <table id="result-table">
+          <thead id="result-head"></thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+      <div id="reason-summary" class="reason-summary"></div>
+    </article>
+  </section>
+
+  <!-- ============================================ wheel column -->
+  <section class="column stage">
+    <div class="card stage-card">
+      <div class="stats" id="stats">
+        <div><strong id="stat-comments">0</strong><span>comments</span></div>
+        <div><strong id="stat-entrants">0</strong><span>entrants</span></div>
+        <div><strong id="stat-entries">0</strong><span>entries</span></div>
+      </div>
+
+      <div class="wheel-wrap">
+        <canvas id="wheel"></canvas>
+        <canvas id="confetti" class="confetti"></canvas>
+      </div>
+
+      <div class="controls">
+        <div class="field-row compact">
+          <label for="winner-count">Winners</label>
+          <input type="number" id="winner-count" min="1" max="20" value="1">
+        </div>
+        <button class="primary big" type="button" id="btn-spin" disabled>Spin</button>
+        <label class="check inline"><input type="checkbox" id="sound-toggle" checked><span>Sound</span></label>
+        <button class="ghost small" type="button" id="btn-reset-draw">Reset draw</button>
+      </div>
+
+      <div id="winners" class="winners" hidden>
+        <h3>Winners</h3>
+        <ol id="winner-list"></ol>
+        <div class="row wrap gap">
+          <button class="ghost small" type="button" id="btn-copy-announcement">Copy announcement</button>
+          <button class="ghost small" type="button" id="btn-export-csv">Entrants CSV</button>
+          <button class="ghost small" type="button" id="btn-export-audit">Audit file</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>
+    Runs entirely in your browser — nothing is uploaded. Remember Meta’s promotion rules:
+    state that your giveaway is not sponsored by or associated with Instagram or Facebook,
+    and don’t ask people to tag themselves in content they aren’t in.
+  </p>
+</footer>
+
+<script src="js/rng.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/wheel.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

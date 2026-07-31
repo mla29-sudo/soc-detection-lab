@@ -1,0 +1,11 @@
+{
+  "name": "giveaway-wheel",
+  "version": "1.0.0",
+  "description": "Browser-only giveaway wheel: import Instagram/Facebook comments, apply entry rules, spin a verifiable winner.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "start": "node -e \"console.log('No server needed - open index.html in your browser.')\""
+  }
+}

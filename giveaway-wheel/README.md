@@ -1,0 +1,190 @@
+# 🎡 Giveaway Wheel
+
+A spinning wheel for picking giveaway winners from **Instagram** and **Facebook**
+comments — with the entry rules you actually announced ("tag 2 friends", "like the
+video", "follow the page") enforced automatically, and a draw anyone can verify.
+
+Open `index.html` in a browser. That's it. No install, no build step, no server,
+no account. Everything runs locally and nothing you paste ever leaves your machine.
+
+---
+
+## Read this first: how comments get in
+
+**Instagram and Facebook do not let a website read comments from a post.** The Meta
+Graph API only exposes comments on media owned by a Business/Creator account that
+has connected a reviewed Meta app — there is no API at all for reading someone
+else's post. Any site that claims to "just paste a post URL" is either scraping
+(against Meta's terms, and it breaks constantly) or asking you to hand over an
+access token.
+
+So this tool imports comments instead, four ways:
+
+| Source | How |
+|---|---|
+| **Copy/paste** | Select the comment thread in your browser and paste it in. The parser strips "Reply", "3 likes", timestamps and other interface noise. |
+| **One per line** | `username: comment text` — also works with `—`, `\|` or a tab as the separator. |
+| **CSV** | Any file with a `username`-ish and a `comment`-ish column header. This is what comment-export tools produce. |
+| **JSON** | A Graph API export (`{"data":[{"from":{"username":…},"text":…}]}`) or a plain array. |
+
+Sample files for each format are in [`sample-data/`](sample-data/), or click
+**Load sample data** in the app.
+
+### Likes and follows
+
+A comment cannot prove somebody liked your video or follows you — that information
+simply isn't in the comment. To enforce those rules, paste the handles from your
+post's likes list (or a followers export) into **Likes & follows**. Anyone not on
+the list gets disqualified with a reason you can show.
+
+---
+
+## What it does
+
+### Entry rules
+
+- **Tag N people** — default 2, any number you like
+- **Tags must be different people** — blocks `@bob @bob @bob`
+- **Tagging yourself doesn't count**
+- **Required word or hashtag** — matched against the comment *excluding* @mentions,
+  so someone can't satisfy "must say done" by tagging `@x_done`
+- **Banned words**
+- **Must be on the likes list / followers list**
+- **Exclusion list** — your own brand accounts, past winners, staff
+
+### Extra entries
+
+- One entry per person, one per qualifying comment, or one per comment up to a cap
+- **Extra entries must tag different friends** — stops one person farming entries by
+  reposting the same tags
+- Identical repeated comments are ignored
+- Optional bonus entries for entering on both platforms
+
+### Both platforms at once
+
+Instagram and Facebook comments go into separate tabs and are merged into one pool.
+The same handle on both counts as one person (toggleable), and you can require
+entry on both platforms or hand out bonus entries for it.
+
+### The draw
+
+The wheel gives each entrant an arc proportional to their entry count, so what you
+see matches the actual odds. Winners are drawn one spin at a time and removed from
+the wheel, so nobody wins twice.
+
+### Exports
+
+- **Copy announcement** — winners, entrant count, seed and commitment, plus the Meta
+  disclaimer, ready to paste into a post
+- **Entrants CSV** — every entrant with their entries and odds
+- **Audit file** — JSON containing the seed, commitment, rule set, full entrant list
+  with weights, winners, and every disqualification with its reason
+
+---
+
+## Proving the draw was fair
+
+Winners are picked by a seeded generator, not by where the animation happens to
+stop. The wheel is told where to land. That is deliberate: it means the result
+depends only on the seed and the entrant list, so it can be recomputed and checked
+by anybody — which a frame-timing-dependent spin can never be.
+
+To run a draw nobody can accuse you of rigging:
+
+1. Build the wheel and copy the **commitment** — `SHA-256(seed + "|" + entrant list)`.
+2. **Post the commitment publicly before you close entries.**
+3. Spin, then publish the **seed** with the winners (the announcement text does this
+   for you).
+4. Anyone can now re-enter the same comments and seed, get the same commitment hash
+   — proving the entrant list wasn't edited afterwards — and the same winners.
+
+The commitment covers the entrant list *and* the entry weights, so adding a friend,
+dropping someone, or quietly bumping somebody's entry count after publishing the
+hash will not match.
+
+Verify a published draw from the audit file without the UI:
+
+```js
+const rng = require('./js/rng.js');
+const audit = require('./giveaway-audit-2026-07-31-12-00-00.json');
+
+// audit.entrants carries the key + entries the fingerprint is built from
+rng.commitment(audit.seed, audit.entrants) === audit.commitment;   // list untampered
+
+rng.drawWinners(audit.entrants, audit.seed, audit.winners.length)  // same winners
+   .map((w) => w.handle);
+```
+
+---
+
+## Layout
+
+```
+giveaway-wheel/
+├── index.html          three-step UI: import → rules → spin
+├── css/styles.css
+├── js/
+│   ├── rng.js          SHA-256, seeded PRNG, weighted draw, commitments
+│   ├── parser.js       paste/CSV/JSON/block-paste → comment rows
+│   ├── rules.js        eligibility engine + entry weighting
+│   ├── wheel.js        canvas wheel, spin animation, confetti
+│   └── app.js          DOM wiring
+├── tests/              48 Node tests, no dependencies
+└── sample-data/        one file per supported import format
+```
+
+`rng.js`, `parser.js` and `rules.js` have no DOM dependencies and run unchanged in
+Node, which is what the test suite exercises.
+
+```bash
+npm test          # or: node --test "tests/*.test.js"
+```
+
+---
+
+## Hosting it
+
+It's static — any host works, no build:
+
+```bash
+# local
+python3 -m http.server 8000     # then open http://localhost:8000/giveaway-wheel/
+
+# GitHub Pages: enable Pages on the repo, then
+# https://<user>.github.io/<repo>/giveaway-wheel/
+```
+
+Opening `index.html` directly from disk works too.
+
+---
+
+## Running a giveaway that doesn't get taken down
+
+Meta's [promotion guidelines](https://www.facebook.com/policies_center/pages_groups_events)
+apply to you, not to this tool. In short:
+
+- You must state that your promotion is **not sponsored, endorsed or administered by,
+  or associated with, Instagram or Facebook**. The announcement export includes this line.
+- You are responsible for the official rules, the eligibility terms, and compliance
+  with any applicable laws and lottery/prize regulations.
+- **Don't ask people to tag themselves in content they aren't actually in.**
+- Requiring shares to a personal timeline is not permitted as an entry mechanism —
+  tagging in comments is.
+
+Also worth doing: announce the exact rules *before* the giveaway, post the
+commitment hash before entries close, and publish the disqualification list with
+the result. Most "the giveaway was rigged" accusations die instantly when the
+reasons are public.
+
+---
+
+## Limitations, stated plainly
+
+- Comments are imported, not fetched live — see the section at the top.
+- Likes and follows can only be checked against a list you supply.
+- Facebook names with spaces are matched by display name, so two people with the
+  same name are treated as one entrant. Prefer a CSV with profile IDs if that's a
+  risk for your audience size.
+- `@Tom Lind`-style Facebook mentions of full names count the first word only, which
+  is still one tag per person tagged — the count stays correct.
+- Everything lives in browser `localStorage`; clearing site data clears your setup.
