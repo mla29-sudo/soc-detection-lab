@@ -90,6 +90,8 @@
     confettiCanvas: $('confetti'),
     btnSpin: $('btn-spin'),
     winnerCount: $('winner-count'),
+    spinSpeed: $('spin-speed'),
+    autoSpin: $('auto-spin'),
     soundToggle: $('sound-toggle'),
     winners: $('winners'),
     winnerList: $('winner-list')
@@ -100,7 +102,8 @@
   var state = {
     result: null,      // last rules.evaluate() output
     activeTab: 'entrants',
-    draw: null         // { pool, planned, revealed }
+    draw: null,        // { pool, planned, revealed }
+    autoTimer: null    // pending auto-spin, cancelled on reset/rebuild
   };
 
   /* --------------------------------------------------------------- helpers */
@@ -195,6 +198,9 @@
         followersText: el.followers.value,
         seed: el.seed.value,
         winnerCount: el.winnerCount.value,
+        spinSpeed: el.spinSpeed.value,
+        autoSpin: el.autoSpin.checked,
+        sound: el.soundToggle.checked,
         config: readConfig()
       }));
     } catch (err) {
@@ -213,6 +219,9 @@
     el.followers.value = saved.followersText || '';
     if (saved.seed) el.seed.value = saved.seed;
     if (saved.winnerCount) el.winnerCount.value = saved.winnerCount;
+    if (saved.spinSpeed) el.spinSpeed.value = saved.spinSpeed;
+    if (saved.autoSpin != null) el.autoSpin.checked = saved.autoSpin;
+    if (saved.sound != null) el.soundToggle.checked = saved.sound;
 
     var c = saved.config || {};
     if (c.minTags != null) el.minTags.value = c.minTags;
@@ -283,6 +292,7 @@
     showImportStatus(parsed);
 
     var result = rules.evaluate(parsed.rows, readConfig());
+    clearTimeout(state.autoTimer);
     state.result = result;
     state.draw = null;
 
@@ -298,6 +308,7 @@
 
     wheel.setEntrants(result.entrants);
     el.btnSpin.disabled = result.entrants.length === 0;
+    el.btnSpin.textContent = 'Spin';
     el.winners.hidden = true;
     el.winnerList.innerHTML = '';
 
@@ -307,6 +318,18 @@
     if (!result.entrants.length && result.stats.commentsParsed) {
       toast('Every comment failed a rule — check step 2');
     }
+  }
+
+  // Typing, pasting or flipping a rule rebuilds the wheel on its own - the
+  // Build button stays for an explicit rebuild but is never required.
+  var buildTimer = null;
+  function scheduleBuild(delay) {
+    clearTimeout(buildTimer);
+    buildTimer = setTimeout(function () {
+      if (wheel.spinning) { scheduleBuild(500); return; }
+      if (!el.inputInstagram.value.trim() && !el.inputFacebook.value.trim()) return;
+      build();
+    }, delay == null ? 400 : delay);
   }
 
   function updateCommitment() {
@@ -392,16 +415,29 @@
     el.btnSpin.disabled = true;
     wheel.sound = el.soundToggle.checked;
 
-    wheel.spinTo(index, 6200, function () {
+    var duration = parseInt(el.spinSpeed.value, 10) || 2500;
+
+    wheel.spinTo(index, duration, function () {
       state.draw.revealed.push(next);
       state.draw.pool.splice(index, 1);
       wheel.setEntrants(state.draw.pool);
       renderWinners();
-      confetti(el.confettiCanvas);
+      confetti(el.confettiCanvas, Math.max(1400, duration * 0.6));
 
       var remaining = state.draw.planned.length - state.draw.revealed.length;
-      el.btnSpin.disabled = remaining === 0 || state.draw.pool.length === 0;
-      el.btnSpin.textContent = remaining > 0 ? 'Spin for winner ' + (state.draw.revealed.length + 1) : 'Spin';
+      var canContinue = remaining > 0 && state.draw.pool.length > 0;
+
+      // Multi-winner draws roll straight through instead of waiting on a click.
+      if (canContinue && el.autoSpin.checked) {
+        el.btnSpin.textContent = 'Drawing winner ' + (state.draw.revealed.length + 1) + '…';
+        state.autoTimer = setTimeout(spin, Math.min(1000, duration * 0.35));
+        return;
+      }
+
+      el.btnSpin.disabled = !canContinue;
+      el.btnSpin.textContent = canContinue
+        ? 'Spin for winner ' + (state.draw.revealed.length + 1)
+        : 'Spin';
     });
   }
 
@@ -417,6 +453,7 @@
 
   function resetDraw() {
     if (!state.result) return;
+    clearTimeout(state.autoTimer);
     wheel.stop();
     state.draw = null;
     wheel.setEntrants(state.result.entrants);
@@ -587,18 +624,23 @@
   $('btn-export-audit').addEventListener('click', exportAudit);
 
   el.resultSearch.addEventListener('input', renderTable);
-  el.soundToggle.addEventListener('change', function () { wheel.sound = el.soundToggle.checked; });
+  el.soundToggle.addEventListener('change', function () {
+    wheel.sound = el.soundToggle.checked;
+    persist();
+  });
 
-  // Any rule change invalidates the current draw - force a rebuild.
+  // Any comment or rule change rebuilds the wheel automatically.
   document.querySelectorAll('.setup input, .setup select, .setup textarea').forEach(function (node) {
-    if (node === el.seed || node === el.resultSearch) return;
-    node.addEventListener('change', function () {
+    if (node === el.seed || node === el.resultSearch || node === el.fileInput) return;
+    var typed = node.tagName === 'TEXTAREA' || node.type === 'text' || node.type === 'number';
+    node.addEventListener(typed ? 'input' : 'change', function () {
       persist();
-      if (state.result) {
-        state.draw = null;
-        el.btnSpin.textContent = 'Spin';
-      }
+      scheduleBuild(typed ? 400 : 0);
     });
+  });
+
+  [el.spinSpeed, el.autoSpin].forEach(function (node) {
+    node.addEventListener('change', persist);
   });
 
   var resizeTimer;

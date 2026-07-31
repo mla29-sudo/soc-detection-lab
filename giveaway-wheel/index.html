@@ -224,6 +224,12 @@
           <input type="number" id="winner-count" min="1" max="20" value="1">
         </div>
         <button class="primary big" type="button" id="btn-spin" disabled>Spin</button>
+        <select id="spin-speed" title="Spin length" aria-label="Spin length">
+          <option value="2500" selected>Fast · 2.5s</option>
+          <option value="4200">Normal · 4s</option>
+          <option value="7000">Dramatic · 7s</option>
+        </select>
+        <label class="check inline"><input type="checkbox" id="auto-spin" checked><span>Auto-spin all winners</span></label>
         <label class="check inline"><input type="checkbox" id="sound-toggle" checked><span>Sound</span></label>
         <button class="ghost small" type="button" id="btn-reset-draw">Reset draw</button>
       </div>

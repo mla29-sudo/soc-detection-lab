@@ -69,8 +69,21 @@ entry on both platforms or hand out bonus entries for it.
 ### The draw
 
 The wheel gives each entrant an arc proportional to their entry count, so what you
-see matches the actual odds. Winners are drawn one spin at a time and removed from
-the wheel, so nobody wins twice.
+see matches the actual odds. Winners are removed from the wheel as they're drawn, so
+nobody wins twice.
+
+It's built to be quick:
+
+- **The wheel rebuilds itself.** Paste comments or flip a rule and the entrant list,
+  odds and commitment update on their own — no "Build the wheel" click needed. (The
+  button is still there if you want an explicit rebuild.)
+- **Spin length** is a dropdown: `Fast · 2.5s` (default), `Normal · 4s`, `Dramatic · 7s`.
+- **Auto-spin all winners** (on by default) rolls straight through a multi-winner draw
+  from a single click — three winners takes about 9 seconds total. Turn it off to
+  spin one at a time for a live audience.
+- **Space bar** spins.
+
+Your speed, sound and auto-spin choices are remembered.
 
 ### Exports
 
@@ -121,7 +134,7 @@ rng.drawWinners(audit.entrants, audit.seed, audit.winners.length)  // same winne
 
 ```
 giveaway-wheel/
-├── index.html          three-step UI: import → rules → spin
+├── index.html          three-step UI: import → rules → spin (auto-rebuilds)
 ├── css/styles.css
 ├── js/
 │   ├── rng.js          SHA-256, seeded PRNG, weighted draw, commitments

@@ -261,9 +261,10 @@
     var ms = duration || 6200;
 
     var start = this.rotation;
-    // Land the target's mid-angle exactly under the pointer, after >= 5 turns.
+    // Fewer full turns on a short spin, or it just looks like a blur.
+    var turns = Math.max(3, Math.round(ms / 1200));
     var target = POINTER_ANGLE - seg.mid;
-    while (target <= start + TAU * 5) target += TAU;
+    while (target <= start + TAU * turns) target += TAU;
     // Nudge inside the slice so the pointer never sits on a boundary.
     var jitter = (seg.end - seg.start) * 0.28;
     target += (Math.random() - 0.5) * jitter;
