@@ -158,23 +158,18 @@ npm test          # or: node --test "tests/*.test.js"
 ## Opening it on your phone
 
 The app is designed for phone use — you'll be pasting comments and spinning on the
-same device you run the giveaway from. Put it on GitHub Pages once and it's a URL
-you can bookmark.
-
-**Enable Pages** (repo → *Settings* → *Pages*):
-
-1. **Source:** Deploy from a branch
-2. **Branch:** the branch holding this folder · **Folder:** `/ (root)`
-3. Save, wait about a minute
-
-Your URL is then:
+same device you run the giveaway from. It's already deployed, so it's just a URL to
+bookmark:
 
 ```
-https://<user>.github.io/<repo>/giveaway-wheel/
+https://<user>.github.io/<repo>/
 ```
 
-Pages is free for public repos. You don't have to merge to `main` first — Pages can
-serve any branch you pick.
+[`.github/workflows/deploy-giveaway-wheel.yml`](../.github/workflows/deploy-giveaway-wheel.yml)
+runs the test suite and publishes this folder as the Pages site on every push that
+touches it. `actions/configure-pages` enables Pages on the first run, so there is
+nothing to switch on in Settings, and the deploy works straight from a feature branch
+without merging to `main`. Pages is free on public repos.
 
 **Add it to your home screen** so it opens full-screen with its own icon, no browser
 chrome: *Share → Add to Home Screen* on iOS Safari, or *⋮ → Add to Home screen* on

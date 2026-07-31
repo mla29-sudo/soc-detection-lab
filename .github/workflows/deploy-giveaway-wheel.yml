@@ -1,0 +1,61 @@
+name: Deploy giveaway wheel
+
+# Publishes giveaway-wheel/ as the repository's GitHub Pages site.
+# `enablement: true` turns Pages on the first time this runs, so there is
+# nothing to switch on by hand in Settings.
+
+on:
+  push:
+    branches: [claude/speeding-wheel-giveaway-tp6qsc]
+    paths:
+      - 'giveaway-wheel/**'
+      - '.github/workflows/deploy-giveaway-wheel.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deploys race; queue them instead of cancelling a live one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run the draw/parser/rules suite
+        working-directory: giveaway-wheel
+        run: node --test "tests/*.test.js"
+
+  deploy:
+    name: Deploy to Pages
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable and configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      # The app folder becomes the site root, so the URL stays short.
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: giveaway-wheel
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
