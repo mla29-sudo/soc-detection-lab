@@ -77,6 +77,46 @@
         <button class="ghost small" type="button" id="btn-clear-input">Clear</button>
       </div>
 
+      <details id="auto-fetch">
+        <summary>Fetch comments from a post link</summary>
+
+        <p class="hint">
+          Pulls the comments automatically — but only from <strong>your own</strong>
+          Instagram Business/Creator posts and Facebook Page posts. Meta provides no
+          API for reading comments on anyone else’s post, so for those, paste them above.
+        </p>
+
+        <div class="field-row">
+          <label for="graph-token">Access token</label>
+          <input type="password" id="graph-token" spellcheck="false" autocomplete="off"
+                 placeholder="Paste your Meta access token">
+        </div>
+        <label class="check"><input type="checkbox" id="remember-token">
+          <span>Remember on this device <em>(stores it in this browser)</em></span></label>
+
+        <div class="row wrap gap">
+          <button class="ghost small" type="button" id="btn-load-accounts">Check token</button>
+          <button class="ghost small" type="button" id="btn-forget-token">Forget token</button>
+        </div>
+
+        <div class="field-row">
+          <label for="post-url">Post link</label>
+          <input type="text" id="post-url" spellcheck="false"
+                 placeholder="https://www.instagram.com/p/…">
+        </div>
+
+        <button class="primary" type="button" id="btn-fetch-comments">Fetch comments</button>
+        <div id="fetch-status" class="status" hidden></div>
+
+        <p class="hint">
+          Need a token? Open <a href="https://developers.facebook.com/tools/explorer/"
+          target="_blank" rel="noopener noreferrer">Graph API Explorer</a>, pick your app,
+          and grant <code>pages_show_list</code>, <code>pages_read_engagement</code>,
+          <code>instagram_basic</code> and <code>instagram_manage_comments</code>.
+          Full walkthrough is in the README.
+        </p>
+      </details>
+
       <p class="hint">
         Accepts <code>user: comment</code> lines, CSV with <code>username</code> +
         <code>comment</code> columns, a Graph API JSON export, or a raw browser copy/paste.
@@ -265,6 +305,7 @@
 </footer>
 
 <script src="js/rng.js"></script>
+<script src="js/graph.js"></script>
 <script src="js/parser.js"></script>
 <script src="js/rules.js"></script>
 <script src="js/wheel.js"></script>

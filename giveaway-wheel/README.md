@@ -11,14 +11,18 @@ no account. Everything runs locally and nothing you paste ever leaves your machi
 
 ## Read this first: how comments get in
 
-**Instagram and Facebook do not let a website read comments from a post.** The Meta
-Graph API only exposes comments on media owned by a Business/Creator account that
-has connected a reviewed Meta app — there is no API at all for reading someone
-else's post. Any site that claims to "just paste a post URL" is either scraping
-(against Meta's terms, and it breaks constantly) or asking you to hand over an
-access token.
+**You can auto-fetch comments from your own posts. You cannot from anyone else's.**
 
-So this tool imports comments instead, four ways:
+The Meta Graph API exposes comments only on media owned by an Instagram
+Business/Creator account or a Facebook Page that your access token administers.
+For posts you don't own there is no API at any price — sites that claim otherwise
+are scraping, which breaks Meta's terms and breaks constantly.
+
+So there are two paths:
+
+- **Your own post** → paste the link, hit *Fetch comments*. See
+  [Auto-fetching](#auto-fetching-from-your-own-posts) below for the one-time setup.
+- **Anyone else's post** → paste the comments in by hand, four supported formats:
 
 | Source | How |
 |---|---|
@@ -29,6 +33,63 @@ So this tool imports comments instead, four ways:
 
 Sample files for each format are in [`sample-data/`](sample-data/), or click
 **Load sample data** in the app.
+
+## Auto-fetching from your own posts
+
+Open **Fetch comments from a post link** in step 1, paste an access token and the
+post URL, and the comments land in the box above — replies included, paginated all
+the way through.
+
+### One-time setup
+
+1. Convert the Instagram account to **Business** or **Creator** (free, in the
+   Instagram app under *Settings → Account type*), and link it to a Facebook Page.
+2. Create an app at [developers.facebook.com](https://developers.facebook.com/apps/)
+   — type **Business**.
+3. Open [Graph API Explorer](https://developers.facebook.com/tools/explorer/),
+   select your app, and add these permissions:
+   `pages_show_list`, `pages_read_engagement`, `instagram_basic`,
+   `instagram_manage_comments`.
+4. **Generate Access Token**, copy it, paste it into the app, and hit **Check token** —
+   it lists the Pages and Instagram accounts the token can reach.
+
+While your app is in Development mode this works for accounts you administer, which
+is all a personal giveaway needs. Publishing the app to other people's accounts is
+what requires App Review and Business Verification.
+
+Explorer tokens expire in about an hour. For a token that lasts ~60 days, exchange it
+via the [Access Token Tool](https://developers.facebook.com/tools/accesstoken/) or the
+`oauth/access_token` endpoint.
+
+### What the token does and where it goes
+
+The token stays in your browser and is sent only to `graph.facebook.com`. It is
+**not** stored unless you tick *Remember on this device*, and *Forget token* clears
+it. It is never committed to the repo or sent to any server of mine — there is no
+server. Treat it like a password: anyone holding it can read and post as your Page.
+
+### Limits worth knowing before you rely on this
+
+| | Works? |
+|---|---|
+| Comments + replies on your own IG post | ✅ |
+| Comments on your own FB Page post | ✅ *(see below)* |
+| Any post you don't own | ❌ no API exists |
+| **Who liked** a post | ❌ Instagram exposes only a *count*, never the list |
+| Follower check | ❌ not available for this purpose |
+
+Two that bite in practice:
+
+- **Facebook hides commenter names.** Since 2018, a comment's `from` field is only
+  populated for people who have authorised your app — for a public giveaway that's
+  usually nobody. Those comments arrive with no author and are reported as dropped
+  rather than silently discarded. Facebook entrants often still have to be added by
+  hand. Instagram does not have this problem; usernames come through fine.
+- **Facebook `/share/p/…` links** carry no post id and cannot be resolved. Open the
+  post on facebook.com and copy the URL from the address bar instead.
+
+Because the like-list is not obtainable by anyone, the *must like the video* rule
+still needs the likers pasted in by hand:
 
 ### Likes and follows
 
@@ -137,6 +198,7 @@ giveaway-wheel/
 ├── index.html          three-step UI: import → rules → spin (auto-rebuilds)
 ├── css/styles.css
 ├── js/
+│   ├── graph.js        Meta Graph API: post lookup + comment fetching
 │   ├── rng.js          SHA-256, seeded PRNG, weighted draw, commitments
 │   ├── parser.js       paste/CSV/JSON/block-paste → comment rows
 │   ├── rules.js        eligibility engine + entry weighting

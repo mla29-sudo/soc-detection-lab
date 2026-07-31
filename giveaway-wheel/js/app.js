@@ -97,6 +97,16 @@
     winnerList: $('winner-list')
   };
 
+  var graph = window.GW.graph;
+  var TOKEN_KEY = 'giveaway-wheel:token';
+
+  var gel = {
+    token: $('graph-token'),
+    remember: $('remember-token'),
+    postUrl: $('post-url'),
+    status: $('fetch-status')
+  };
+
   var wheel = new WheelCtor(el.wheelCanvas);
 
   var state = {
@@ -526,6 +536,177 @@
       'application/json');
   }
 
+  /* ----------------------------------------------------- Graph API fetching */
+
+  function fetchStatus(kind, html) {
+    gel.status.hidden = false;
+    gel.status.className = 'status ' + kind;
+    gel.status.innerHTML = html;
+  }
+
+  function candidateList(items, labelKey, urlKey) {
+    if (!items || !items.length) return '';
+    var rows = items.slice(0, 8).map(function (it) {
+      var label = escapeHtml(String(it[labelKey] || '(no caption)').slice(0, 60));
+      return '<li>' + label + ' — <code>' + escapeHtml(it[urlKey] || it.id) + '</code></li>';
+    }).join('');
+    return '<p>Recent posts on that account:</p><ul>' + rows + '</ul>';
+  }
+
+  function currentToken() {
+    return gel.token.value.trim();
+  }
+
+  function saveToken() {
+    try {
+      if (gel.remember.checked && currentToken()) {
+        localStorage.setItem(TOKEN_KEY, currentToken());
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+      }
+    } catch (err) { /* private mode */ }
+  }
+
+  function checkToken() {
+    var token = currentToken();
+    if (!token) { fetchStatus('bad', 'Paste an access token first.'); return; }
+
+    fetchStatus('warn', 'Checking token…');
+    graph.listAccounts(token).then(function (accounts) {
+      if (!accounts.length) {
+        fetchStatus('bad',
+          '<strong>Token works, but it administers no Pages.</strong> The account must be a ' +
+          'Facebook Page (and, for Instagram, a Business/Creator account linked to that Page).');
+        return;
+      }
+      var rows = accounts.map(function (a) {
+        return '<li>' + escapeHtml(a.pageName) + (a.instagram
+          ? ' — Instagram <strong>@' + escapeHtml(a.instagram.username) + '</strong>'
+          : ' — <em>no Instagram account linked</em>') + '</li>';
+      }).join('');
+      fetchStatus('ok', '<strong>Token works.</strong><ul>' + rows + '</ul>');
+      saveToken();
+    }).catch(function (err) {
+      fetchStatus('bad', '<strong>Token rejected.</strong> ' + escapeHtml(err.message));
+    });
+  }
+
+  function fetchComments() {
+    var token = currentToken();
+    var url = gel.postUrl.value.trim();
+
+    if (!token) { fetchStatus('bad', 'Paste an access token first.'); return; }
+    if (!url) { fetchStatus('bad', 'Paste the link to your post.'); return; }
+
+    var parsed = graph.parsePostUrl(url);
+    if (!parsed.platform) {
+      fetchStatus('bad', escapeHtml(parsed.note || 'Not an Instagram or Facebook link.'));
+      return;
+    }
+    if (!parsed.resolvable) {
+      fetchStatus('bad', escapeHtml(parsed.note || 'That link cannot be resolved to a post.'));
+      return;
+    }
+
+    fetchStatus('warn', 'Finding the post…');
+    saveToken();
+
+    graph.listAccounts(token).then(function (accounts) {
+      if (!accounts.length) throw new Error('This token administers no Pages.');
+
+      if (parsed.platform === 'instagram') {
+        var withIg = accounts.filter(function (a) { return a.instagram; });
+        if (!withIg.length) {
+          throw new Error('No Instagram Business/Creator account is linked to this token’s Pages.');
+        }
+        return findAcrossInstagram(withIg, parsed, token);
+      }
+      return findAcrossFacebook(accounts, parsed);
+    }).then(function (result) {
+      if (!result.rows) return; // a status was already shown
+      applyFetched(result);
+    }).catch(function (err) {
+      fetchStatus('bad', '<strong>Fetch failed.</strong> ' + escapeHtml(err.message));
+    });
+  }
+
+  function findAcrossInstagram(accounts, parsed, token) {
+    var searched = [];
+
+    function tryAccount(i) {
+      if (i >= accounts.length) {
+        fetchStatus('bad',
+          '<strong>That post isn’t on any account this token controls.</strong> ' +
+          'Comments can only be read from your own posts.' +
+          candidateList(searched, 'caption', 'permalink'));
+        return { rows: null };
+      }
+      var acct = accounts[i];
+      return graph.findInstagramMedia(acct.instagram.id, parsed.shortcode, token, null,
+        function (n) { fetchStatus('warn', 'Searching @' + escapeHtml(acct.instagram.username) + '… ' + n + ' posts checked'); }
+      ).then(function (found) {
+        searched = searched.concat(found.candidates);
+        if (!found.match) return tryAccount(i + 1);
+
+        fetchStatus('warn', 'Post found. Downloading comments…');
+        return graph.fetchInstagramComments(found.match.id, token, null, function (n) {
+          fetchStatus('warn', 'Downloading comments… ' + n + ' so far');
+        }).then(function (rows) {
+          return { rows: rows, platform: 'instagram', media: found.match };
+        });
+      });
+    }
+    return tryAccount(0);
+  }
+
+  function findAcrossFacebook(accounts, parsed) {
+    var searched = [];
+
+    function tryPage(i) {
+      if (i >= accounts.length) {
+        fetchStatus('bad',
+          '<strong>That post isn’t on any Page this token controls.</strong>' +
+          candidateList(searched, 'message', 'permalink_url'));
+        return { rows: null };
+      }
+      var acct = accounts[i];
+      return graph.findFacebookPost(acct.pageId, parsed, acct.pageToken).then(function (found) {
+        searched = searched.concat(found.candidates);
+        if (!found.match) return tryPage(i + 1);
+
+        fetchStatus('warn', 'Post found. Downloading comments…');
+        return graph.fetchFacebookComments(found.match.id, acct.pageToken, null, function (n) {
+          fetchStatus('warn', 'Downloading comments… ' + n + ' so far');
+        }).then(function (rows) {
+          return { rows: rows, platform: 'facebook', media: found.match };
+        });
+      });
+    }
+    return tryPage(0);
+  }
+
+  function applyFetched(result) {
+    var named = result.rows.filter(function (r) { return r.username; });
+    var anonymous = graph.countAnonymous(result.rows);
+    var text = graph.toImportText(result.rows);
+
+    if (result.platform === 'facebook') el.inputFacebook.value = text;
+    else el.inputInstagram.value = text;
+
+    var msg = '<strong>' + named.length + ' comment' + (named.length === 1 ? '' : 's') +
+      ' imported from ' + (result.platform === 'facebook' ? 'Facebook' : 'Instagram') + '.</strong>';
+
+    if (anonymous) {
+      msg += ' ' + anonymous + ' comment' + (anonymous === 1 ? '' : 's') +
+        ' had no author attached and were dropped — Facebook only reveals a commenter’s ' +
+        'name to apps they have authorised, so public entrants often come back blank. ' +
+        'Those entrants must be added by hand.';
+    }
+
+    fetchStatus(anonymous ? 'warn' : 'ok', msg);
+    build();
+  }
+
   /* ---------------------------------------------------------------- events */
 
   document.querySelectorAll('.tab[data-platform]').forEach(function (tab) {
@@ -592,6 +773,17 @@
     el.capRow.hidden = el.entryMode.value !== 'capped';
   });
 
+  $('btn-load-accounts').addEventListener('click', checkToken);
+  $('btn-fetch-comments').addEventListener('click', fetchComments);
+  gel.remember.addEventListener('change', saveToken);
+  $('btn-forget-token').addEventListener('click', function () {
+    gel.token.value = '';
+    gel.remember.checked = false;
+    try { localStorage.removeItem(TOKEN_KEY); } catch (err) { /* private mode */ }
+    gel.status.hidden = true;
+    toast('Token forgotten');
+  });
+
   $('btn-build').addEventListener('click', build);
   el.btnSpin.addEventListener('click', spin);
   $('btn-reset-draw').addEventListener('click', resetDraw);
@@ -632,6 +824,8 @@
   // Any comment or rule change rebuilds the wheel automatically.
   document.querySelectorAll('.setup input, .setup select, .setup textarea').forEach(function (node) {
     if (node === el.seed || node === el.resultSearch || node === el.fileInput) return;
+    // Graph credentials/links feed the fetcher, not the rules engine.
+    if (node === gel.token || node === gel.postUrl || node === gel.remember) return;
     var typed = node.tagName === 'TEXTAREA' || node.type === 'text' || node.type === 'number';
     node.addEventListener(typed ? 'input' : 'change', function () {
       persist();
@@ -659,6 +853,13 @@
   /* ------------------------------------------------------------------ init */
 
   var hadSaved = restore();
+  try {
+    var savedToken = localStorage.getItem(TOKEN_KEY);
+    if (savedToken) {
+      gel.token.value = savedToken;
+      gel.remember.checked = true;
+    }
+  } catch (err) { /* private mode */ }
   if (!el.seed.value) el.seed.value = rng.randomSeed();
   el.capRow.hidden = el.entryMode.value !== 'capped';
   wheel.resize();
