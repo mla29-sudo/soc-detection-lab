@@ -158,8 +158,7 @@ npm test          # or: node --test "tests/*.test.js"
 ## Opening it on your phone
 
 The app is designed for phone use — you'll be pasting comments and spinning on the
-same device you run the giveaway from. It's already deployed, so it's just a URL to
-bookmark:
+same device you run the giveaway from. Deploying once gives you a URL to bookmark:
 
 ```
 https://<user>.github.io/<repo>/
@@ -167,9 +166,14 @@ https://<user>.github.io/<repo>/
 
 [`.github/workflows/deploy-giveaway-wheel.yml`](../.github/workflows/deploy-giveaway-wheel.yml)
 runs the test suite and publishes this folder as the Pages site on every push that
-touches it. `actions/configure-pages` enables Pages on the first run, so there is
-nothing to switch on in Settings, and the deploy works straight from a feature branch
-without merging to `main`. Pages is free on public repos.
+touches it. It deploys straight from a feature branch — no merge to `main` needed —
+and Pages is free on public repos.
+
+**One-time setup:** a repo admin has to flip *Settings → Pages → Source* to
+**GitHub Actions** before the first deploy works. Creating a Pages site is an
+admin-scoped API call and a workflow's `GITHUB_TOKEN` doesn't have it, so the
+`configure-pages` step fails with *"Resource not accessible by integration"* until
+the site exists. After that it's a no-op and deploys are fully automatic.
 
 **Add it to your home screen** so it opens full-screen with its own icon, no browser
 chrome: *Share → Add to Home Screen* on iOS Safari, or *⋮ → Add to Home screen* on

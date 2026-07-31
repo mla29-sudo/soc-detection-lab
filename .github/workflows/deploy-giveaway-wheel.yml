@@ -1,8 +1,13 @@
 name: Deploy giveaway wheel
 
 # Publishes giveaway-wheel/ as the repository's GitHub Pages site.
-# `enablement: true` turns Pages on the first time this runs, so there is
-# nothing to switch on by hand in Settings.
+#
+# ONE-TIME SETUP: a repo admin must set Settings -> Pages -> Source to
+# "GitHub Actions" before the first deploy can succeed. Creating a Pages site
+# is an admin-scoped API call, and the workflow's GITHUB_TOKEN does not have
+# it - `enablement: true` below fails with "Resource not accessible by
+# integration" until the site exists. Once it does, that step is a no-op and
+# every later push deploys on its own.
 
 on:
   push:
