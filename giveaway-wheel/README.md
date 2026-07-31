@@ -204,7 +204,7 @@ giveaway-wheel/
 │   ├── rules.js        eligibility engine + entry weighting
 │   ├── wheel.js        canvas wheel, spin animation, confetti
 │   └── app.js          DOM wiring
-├── tests/              48 Node tests, no dependencies
+├── tests/              65 Node tests, no dependencies
 └── sample-data/        one file per supported import format
 ```
 
