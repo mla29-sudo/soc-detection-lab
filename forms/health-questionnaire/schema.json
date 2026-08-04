@@ -1,0 +1,471 @@
+{
+ "sections": [
+  {
+   "title": "General information",
+   "questions": [
+    {
+     "key": "full_name",
+     "label": "Full name",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "dob",
+     "label": "Date of birth",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "preferred_name",
+     "label": "Preferred / other name",
+     "type": "text"
+    },
+    {
+     "key": "pronoun",
+     "label": "Pronoun",
+     "type": "radio",
+     "required": true,
+     "options": [
+      "She",
+      "Him"
+     ],
+     "other": true
+    },
+    {
+     "key": "phone",
+     "label": "Phone (res/cell)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "email",
+     "label": "Email",
+     "type": "text",
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "Medical information",
+   "questions": [
+    {
+     "key": "followed_doctor",
+     "label": "Are you followed by a doctor?",
+     "type": "yesno",
+     "required": true
+    },
+    {
+     "key": "followed_dermatologist",
+     "label": "Are you followed by a dermatologist?",
+     "type": "yesno",
+     "required": true
+    },
+    {
+     "key": "diagnostic",
+     "label": "Diagnostic",
+     "type": "text"
+    },
+    {
+     "key": "allergies",
+     "label": "Do you suffer from allergies / intolerances? If yes, which ones?",
+     "type": "text"
+    },
+    {
+     "key": "surgeries",
+     "label": "Past or upcoming surgical interventions",
+     "type": "checkbox",
+     "other": true,
+     "options": [
+      "General anaesthesia",
+      "Hysterectomy",
+      "Orchiectomy",
+      "Vaginoplasty",
+      "Phalloplasty",
+      "Breast augmentation",
+      "Face-lift"
+     ]
+    },
+    {
+     "key": "recent_treatments",
+     "label": "Did you recently undergo (last 3 months)",
+     "type": "checkbox",
+     "other": true,
+     "flagAll": true,
+     "options": [
+      "Chemical peeling",
+      "Botox or dermal fillers",
+      "Laser resurfacing",
+      "Mechanical dermabrasion",
+      "Vitamin A (retinoid acid)",
+      "Rejuvenation techniques",
+      "AHA / BHA / PHA",
+      "Hydroquinone",
+      "Thermocoagulation"
+     ]
+    },
+    {
+     "key": "have",
+     "label": "Do you have",
+     "type": "checkbox",
+     "other": true,
+     "flagOptions": [
+      "Retinal prosthesis",
+      "Cochlear implant",
+      "Pacemaker",
+      "Metal inclusion"
+     ],
+     "options": [
+      "Tattoos",
+      "Scars",
+      "Piercings",
+      "Saline implants",
+      "Contact lenses",
+      "Retinal prosthesis",
+      "Cochlear implant",
+      "Dental implant",
+      "Pacemaker",
+      "Metal inclusion",
+      "IUD",
+      "Contraceptive implant"
+     ]
+    },
+    {
+     "key": "takes_meds",
+     "label": "Do you take medication?",
+     "type": "yesno",
+     "required": true
+    },
+    {
+     "key": "meds",
+     "label": "If yes, specify",
+     "type": "checkbox",
+     "other": true,
+     "flagOptions": [
+      "Anticoagulant",
+      "Aspirin",
+      "Accutane",
+      "Cortisone",
+      "Steroids",
+      "Gold salts"
+     ],
+     "options": [
+      "Hormones",
+      "Contraceptive pill",
+      "Cortisone",
+      "Anti-inflammatory",
+      "Antibiotics",
+      "Antidepressant",
+      "Anticoagulant",
+      "Anti-histamine",
+      "Aspirin",
+      "Accutane",
+      "Gold salts",
+      "Steroids",
+      "Naturopathy",
+      "Homeopathy",
+      "Tranquilizer",
+      "Diuretic"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Do you suffer, or did you suffer, from",
+   "questions": [
+    {
+     "key": "skin_diseases",
+     "label": "Skin diseases",
+     "type": "checkbox",
+     "other": true,
+     "flagOptions": [
+      "Herpes",
+      "Shingles",
+      "Skin Cancer"
+     ],
+     "options": [
+      "Eczema",
+      "Psoriasis",
+      "Urticaria",
+      "Acne",
+      "Herpes",
+      "Rosacea",
+      "Shingles",
+      "Skin Cancer"
+     ]
+    },
+    {
+     "key": "circulatory",
+     "label": "Circulatory disorders",
+     "type": "checkbox",
+     "other": true,
+     "flagOptions": [
+      "Haemophilia",
+      "Heart Problems",
+      "Thrombosis",
+      "Phlebitis"
+     ],
+     "options": [
+      "Pressure",
+      "Haemophilia",
+      "Anemia",
+      "Heart Problems",
+      "Thrombosis",
+      "Phlebitis",
+      "Water retention",
+      "Raynaud's disease",
+      "Varicose vein",
+      "Varicosity"
+     ]
+    },
+    {
+     "key": "respiratory",
+     "label": "Respiratory disorders",
+     "type": "checkbox",
+     "other": true,
+     "options": [
+      "Asthma",
+      "Bronchitis",
+      "Emphysema",
+      "Tuberculosis"
+     ]
+    },
+    {
+     "key": "digestive",
+     "label": "Digestive and urinary disorders",
+     "type": "checkbox",
+     "other": true,
+     "options": [
+      "Renal failure",
+      "Slow liver",
+      "Cholesterol",
+      "Constipation",
+      "Diarrhea",
+      "Irritable bowel",
+      "Gastric reflux"
+     ]
+    },
+    {
+     "key": "skeletal",
+     "label": "Skeletal and muscle disorders",
+     "type": "checkbox",
+     "other": true,
+     "options": [
+      "Osteoarthritis",
+      "Arthritis",
+      "Scoliosis",
+      "Osteoporosis",
+      "Fibromyalgia"
+     ]
+    },
+    {
+     "key": "nervous",
+     "label": "Nervous disorders",
+     "type": "checkbox",
+     "other": true,
+     "flagOptions": [
+      "Epilepsy"
+     ],
+     "options": [
+      "Chronic fatigue",
+      "Epilepsy",
+      "Loss of sensitivity",
+      "Paralysis",
+      "Neuralgia",
+      "Claustrophobia",
+      "Depression",
+      "Multiple sclerosis"
+     ]
+    },
+    {
+     "key": "degenerative",
+     "label": "Degenerative disorders",
+     "type": "checkbox",
+     "other": true,
+     "flagOptions": [
+      "Cancer / remission",
+      "Hepatitis A / B / C",
+      "HIV",
+      "AIDS"
+     ],
+     "options": [
+      "Cancer / remission",
+      "Hepatitis A / B / C",
+      "HIV",
+      "AIDS"
+     ]
+    },
+    {
+     "key": "endocrine",
+     "label": "Endocrine disorders",
+     "type": "checkbox",
+     "other": true,
+     "flagOptions": [
+      "Diabetes (type 1 and 2)",
+      "Pregnancy"
+     ],
+     "options": [
+      "Thyroid problems",
+      "Diabetes (type 1 and 2)",
+      "Polycystic ovaries",
+      "Menopause",
+      "Andropause",
+      "Hysterectomy",
+      "Irregular menstrual cycle",
+      "Pregnancy"
+     ]
+    },
+    {
+     "key": "additional_info",
+     "label": "Any additional information about your health / medical history",
+     "type": "text",
+     "long": true
+    }
+   ]
+  },
+  {
+   "title": "Lifestyle habits",
+   "questions": [
+    {
+     "key": "sports",
+     "label": "Sports / leisure activities",
+     "type": "text"
+    },
+    {
+     "key": "sun",
+     "label": "Do you expose yourself to the sun?",
+     "type": "radio",
+     "options": [
+      "Yes",
+      "No",
+      "Outdoor activities",
+      "Tanning booth",
+      "Self-tanning products or spray tan"
+     ]
+    },
+    {
+     "key": "sleep",
+     "label": "Restorative sleep?",
+     "type": "yesno"
+    },
+    {
+     "key": "special_diet",
+     "label": "Do you follow a special diet?",
+     "type": "yesno"
+    },
+    {
+     "key": "special_diet_detail",
+     "label": "If yes, which diet?",
+     "type": "text"
+    },
+    {
+     "key": "balanced_diet",
+     "label": "Do you have a well-balanced diet?",
+     "type": "yesno"
+    },
+    {
+     "key": "consume",
+     "label": "Do you consume daily",
+     "type": "checkbox",
+     "other": true,
+     "options": [
+      "Alcohol",
+      "Energy Drinks",
+      "Drugs",
+      "Spicy food",
+      "Fast food",
+      "Water (8 glasses/day)",
+      "Coffee / Tea",
+      "Tobacco",
+      "Specific diet",
+      "Chocolate"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Skin care",
+   "questions": [
+    {
+     "key": "salon_frequency",
+     "label": "How often do you visit beauty salons?",
+     "type": "text"
+    },
+    {
+     "key": "skin_concerns",
+     "label": "Do you have specific concerns regarding your skin?",
+     "type": "text"
+    },
+    {
+     "key": "home_products",
+     "label": "Which beauty products do you use at home? From which brand?",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "title": "Epilation-specific",
+   "questions": [
+    {
+     "key": "electrolysis_before",
+     "label": "Have you ever undergone electrolysis treatments?",
+     "type": "yesno"
+    },
+    {
+     "key": "electrolysis_detail",
+     "label": "If yes — which part of body, how long, date of last session?",
+     "type": "text"
+    },
+    {
+     "key": "laser_before",
+     "label": "Have you ever undergone laser / IPL treatments?",
+     "type": "yesno"
+    },
+    {
+     "key": "laser_detail",
+     "label": "If yes — which part of body, how long, date of last session?",
+     "type": "text"
+    },
+    {
+     "key": "pilosity_outbreak",
+     "label": "Have you ever had a sudden pilosity outbreak on the treated region(s)?",
+     "type": "yesno",
+     "flagYes": true
+    },
+    {
+     "key": "pilosity_detail",
+     "label": "If yes — how long, where, reason?",
+     "type": "text"
+    },
+    {
+     "key": "temp_methods",
+     "label": "Temporary methods used",
+     "type": "checkbox",
+     "options": [
+      "Wax",
+      "Shaving",
+      "Electric Epilator",
+      "Bleaching",
+      "Scissors",
+      "Threading",
+      "Sugar",
+      "Depilatory cream",
+      "Home light-based epilator",
+      "Sanding",
+      "Tweezers"
+     ]
+    },
+    {
+     "key": "frequency",
+     "label": "Frequency",
+     "type": "text"
+    },
+    {
+     "key": "last_epilation",
+     "label": "Last epilation",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "declaration": "I, the undersigned, declare that I have answered the questions above to the best of my knowledge, and that I release from liability the salon, its manager and its personnel from any damage or incident that may occur during treatment. It is my sole responsibility to inform the technician or practitioner of any change in my situation."
+}
